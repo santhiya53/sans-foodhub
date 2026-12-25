@@ -1,0 +1,55 @@
+/* Custom styles for San's FoodHub */
+
+body {
+  padding-top: 72px; /* Offset for fixed-top Bootstrap navbar */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 72px);
+}
+
+main {
+  flex: 1;
+}
+
+/* Fix stretched carousel images from original index.html */
+.hero-carousel-img {
+  width: 100%;
+  height: clamp(240px, 52vh, 520px);
+  object-fit: cover;
+}
+
+/* Consistent food card image sizing */
+.food-card-img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-top-left-radius: calc(0.375rem - 1px);
+  border-top-right-radius: calc(0.375rem - 1px);
+}
+
+.food-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.food-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Readable footer links on dark background */
+.footer-link {
+  color: #adb5bd;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
