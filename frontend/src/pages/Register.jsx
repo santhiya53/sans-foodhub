@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { getApiErrorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
@@ -18,12 +19,30 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!form.name.trim() || form.name.trim().length < 2) {
+      setError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    if (!form.email.trim() || !form.email.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!form.password || form.password.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      return;
+    }
+
     setLoading(true);
     try {
-      await register(form);
+      await register({
+        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+      });
       navigate("/");
     } catch (err) {
-      setError(err.response?.data?.detail || "Registration failed. Please check your details.");
+      setError(getApiErrorMessage(err, "Registration failed. Please check your details."));
     } finally {
       setLoading(false);
     }
@@ -38,14 +57,13 @@ export default function Register() {
               <h2 className="fw-bold text-center mb-3">Create Account</h2>
               {error && <div className="alert alert-danger">{error}</div>}
 
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} noValidate>
                 <div className="mb-3">
                   <label className="form-label">Full Name</label>
                   <input
                     type="text"
                     className="form-control"
-                    required
-                    minLength={2}
+                    placeholder="Your full name"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
@@ -55,7 +73,7 @@ export default function Register() {
                   <input
                     type="email"
                     className="form-control"
-                    required
+                    placeholder="you@example.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />
@@ -65,8 +83,7 @@ export default function Register() {
                   <input
                     type="password"
                     className="form-control"
-                    required
-                    minLength={6}
+                    placeholder="At least 6 characters"
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                   />

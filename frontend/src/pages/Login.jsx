@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { getApiErrorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -17,16 +18,22 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (!email.trim() || !password.trim()) {
+      setError("Please enter both email and password.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const user = await login(email, password);
+      const user = await login(email.trim(), password);
       if (user.role === "admin") {
         navigate("/admin");
       } else {
         navigate(redirectTo);
       }
     } catch (err) {
-      setError(err.response?.data?.detail || "Invalid email or password.");
+      setError(getApiErrorMessage(err, "Invalid email or password."));
     } finally {
       setLoading(false);
     }
@@ -42,13 +49,13 @@ export default function Login() {
               {infoMessage && <div className="alert alert-info">{infoMessage}</div>}
               {error && <div className="alert alert-danger">{error}</div>}
 
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} noValidate>
                 <div className="mb-3">
                   <label className="form-label">Email</label>
                   <input
                     type="email"
                     className="form-control"
-                    required
+                    placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -58,7 +65,7 @@ export default function Login() {
                   <input
                     type="password"
                     className="form-control"
-                    required
+                    placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />

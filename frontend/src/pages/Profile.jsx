@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getApiErrorMessage } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 
 export default function Profile() {
@@ -12,14 +13,20 @@ export default function Profile() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSaving(true);
     setSuccess("");
     setError("");
+
+    if (!name.trim() || name.trim().length < 2) {
+      setError("Name must be at least 2 characters.");
+      return;
+    }
+
+    setSaving(true);
     try {
-      await updateProfile({ name, phone, address });
+      await updateProfile({ name: name.trim(), phone: phone.trim(), address: address.trim() });
       setSuccess("Profile updated successfully!");
     } catch (err) {
-      setError(err.response?.data?.detail || "Could not update profile.");
+      setError(getApiErrorMessage(err, "Could not update profile."));
     } finally {
       setSaving(false);
     }
@@ -40,14 +47,12 @@ export default function Profile() {
               {success && <div className="alert alert-success">{success}</div>}
               {error && <div className="alert alert-danger">{error}</div>}
 
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} noValidate>
                 <div className="mb-3">
                   <label className="form-label">Full Name</label>
                   <input
                     type="text"
                     className="form-control"
-                    required
-                    minLength={2}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
